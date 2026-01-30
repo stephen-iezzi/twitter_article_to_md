@@ -26,12 +26,12 @@ A standalone Python CLI script that converts Twitter/X articles to markdown file
 - [x] Print the extracted metadata to stdout for verification
 
 ### 3. Extract body text (paragraphs, headings, bold/italic, links)
-- [ ] Extract all `longform-*` classed elements with `data-offset-key` in DOM order
-- [ ] Deduplicate by `data-offset-key`
-- [ ] Identify block types: `longform-unstyled` (paragraph), `longform-header-one/two/three` (headings)
-- [ ] Detect inline bold and italic formatting (both per-span and whole-block)
-- [ ] Extract inline hyperlinks (`<a>` tags) within text and convert to markdown links
-- [ ] Return structured block data
+- [x] Extract all `longform-*` classed elements with `data-offset-key` in DOM order
+- [x] Deduplicate by `data-offset-key`
+- [x] Identify block types: `longform-unstyled` (paragraph), `longform-header-one/two/three` (headings)
+- [x] Detect inline bold and italic formatting (both per-span and whole-block)
+- [x] Extract inline hyperlinks (`<a>` tags) within text and convert to markdown links
+- [x] Return structured block data
 
 ### 4. Extract lists, blockquotes, and code blocks
 - [ ] Handle `longform-ordered-list-item` and `longform-unordered-list-item`
