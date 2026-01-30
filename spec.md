@@ -45,9 +45,9 @@ A standalone Python CLI script that converts Twitter/X articles to markdown file
 - [x] All media items should appear in their correct position in the document flow
 
 ### 6. Convert extracted data to markdown and save to file
-- [ ] Build the markdown string from the structured block data:
-  - [ ] Metadata block at the top (author, date, source URL)
-  - [ ] All body content in correct order with proper markdown formatting
-  - [ ] Normalize excess whitespace
-- [ ] Slugify the title, prepend the author handle, and save as `author-slugified-title.md` in the current directory
-- [ ] Print the output file path to stdout
+- [x] Build the markdown string from the structured block data:
+  - [x] Metadata block at the top (author, date, source URL)
+  - [x] All body content in correct order with proper markdown formatting
+  - [x] Normalize excess whitespace
+- [x] Slugify the title, prepend the author handle, and save as `author-slugified-title.md` in the current directory
+- [x] Print the output file path to stdout

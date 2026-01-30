@@ -2,6 +2,7 @@
 """Convert a Twitter/X article URL to a markdown file."""
 
 import argparse
+import re
 import sys
 from datetime import datetime
 
@@ -287,6 +288,69 @@ def extract_metadata(page):
     }
 
 
+def _slugify(text):
+    """Convert text to a URL-friendly slug."""
+    text = text.lower()
+    text = re.sub(r"[^\w\s-]", "", text)
+    text = re.sub(r"[\s_]+", "-", text).strip("-")
+    return text
+
+
+def build_markdown(metadata, body, source_url):
+    """Build a markdown string from metadata and body blocks."""
+    lines = []
+
+    # Metadata header
+    lines.append(f"# {metadata['title']}")
+    lines.append("")
+    meta_parts = []
+    if metadata.get("author_display_name") and metadata.get("author_handle"):
+        meta_parts.append(f"**Author:** {metadata['author_display_name']} ({metadata['author_handle']})")
+    if metadata.get("date"):
+        meta_parts.append(f"**Date:** {metadata['date']}")
+    meta_parts.append(f"**Source:** {source_url}")
+    lines.extend(meta_parts)
+    lines.append("")
+    lines.append("---")
+    lines.append("")
+
+    # Body
+    ol_counter = 0
+    for block in body:
+        btype = block["type"]
+        if btype == "code":
+            lang = block.get("language") or ""
+            lines.append(f"```{lang}")
+            lines.append(block["content"])
+            lines.append("```")
+        elif btype == "ordered-list-item":
+            ol_counter += 1
+            lines.append(f"{ol_counter}. {block['content']}")
+            continue  # no blank line between list items
+        elif btype == "unordered-list-item":
+            ol_counter = 0
+            lines.append(f"- {block['content']}")
+            continue
+        elif btype == "blockquote":
+            ol_counter = 0
+            lines.append(f"> {block['content']}")
+        elif btype in ("image", "embedded_tweet", "video"):
+            ol_counter = 0
+            lines.append(block["content"])
+        else:
+            ol_counter = 0
+            prefix = {"h1": "# ", "h2": "## ", "h3": "### "}.get(btype, "")
+            lines.append(f"{prefix}{block['content']}")
+
+        ol_counter = 0 if btype != "ordered-list-item" else ol_counter
+        lines.append("")
+
+    md = "\n".join(lines)
+    # Normalize excess whitespace: collapse 3+ newlines to 2
+    md = re.sub(r"\n{3,}", "\n\n", md)
+    return md.rstrip() + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description="Convert a Twitter/X article to markdown.")
     parser.add_argument("url", help="URL of the Twitter/X article")
@@ -307,39 +371,20 @@ def main():
             sys.exit(1)
 
         metadata = extract_metadata(page)
-        print(f"Title:  {metadata['title']}")
-        print(f"Author: {metadata['author_display_name']} ({metadata['author_handle']})")
-        print(f"Date:   {metadata['date']}")
-
         body = extract_body(page)
-        print(f"\n--- Body ({len(body)} blocks) ---")
-        ol_counter = 0
-        for block in body:
-            btype = block["type"]
-            if btype == "code":
-                lang = block.get("language") or ""
-                print(f"```{lang}")
-                print(block["content"])
-                print("```")
-            elif btype == "ordered-list-item":
-                ol_counter += 1
-                print(f"{ol_counter}. {block['content']}")
-            elif btype == "unordered-list-item":
-                ol_counter = 0
-                print(f"- {block['content']}")
-            elif btype == "blockquote":
-                ol_counter = 0
-                print(f"> {block['content']}")
-            elif btype in ("image", "embedded_tweet", "video"):
-                ol_counter = 0
-                print(block["content"])
-            else:
-                ol_counter = 0
-                prefix = {"h1": "# ", "h2": "## ", "h3": "### "}.get(btype, "")
-                print(f"{prefix}{block['content']}")
-            print()
-
         browser.close()
+
+        md = build_markdown(metadata, body, args.url)
+
+        # Build filename: handle-slugified-title.md
+        handle = (metadata.get("author_handle") or "@unknown").lstrip("@")
+        slug = _slugify(metadata["title"])
+        filename = f"{handle}-{slug}.md"
+
+        with open(filename, "w") as f:
+            f.write(md)
+
+        print(filename)
 
 
 if __name__ == "__main__":
