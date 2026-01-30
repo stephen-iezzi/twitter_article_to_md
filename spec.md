@@ -20,10 +20,10 @@ A standalone Python CLI script that converts Twitter/X articles to markdown file
 - [x] No extraction yet - just prove the browser automation works
 
 ### 2. Extract title, author, and date
-- [ ] Extract the article title from `[data-testid="twitter-article-title"]`
-- [ ] Extract the author display name and handle from the `[data-testid="User-Name"]` area
-- [ ] Extract the date from the `<time>` element's `datetime` attribute
-- [ ] Print the extracted metadata to stdout for verification
+- [x] Extract the article title from `[data-testid="twitter-article-title"]`
+- [x] Extract the author display name and handle from the `[data-testid="User-Name"]` area
+- [x] Extract the date from the `<time>` element's `datetime` attribute
+- [x] Print the extracted metadata to stdout for verification
 
 ### 3. Extract body text (paragraphs, headings, bold/italic, links)
 - [ ] Extract all `longform-*` classed elements with `data-offset-key` in DOM order
