@@ -121,44 +121,25 @@ def _extract_media(page):
         if src:
             media.append({"type": "image", "content": f"![{alt}]({src})", "_el": img})
 
-    # Embedded tweets: look for linked tweet URLs inside the article body
-    # These appear as <a> tags linking to twitter.com/*/status/* or x.com/*/status/*
-    for link in page.query_selector_all('article a[href*="/status/"]'):
-        href = link.evaluate("el => el.href") or ""
-        if "/status/" not in href:
-            continue
-        # Extract handle from URL path: /user/status/id
-        parts = href.rstrip("/").split("/")
-        try:
-            status_idx = parts.index("status")
-            handle = parts[status_idx - 1] if status_idx > 0 else "unknown"
-        except ValueError:
-            handle = "unknown"
-        # Avoid duplicates from the same href
-        text = f"[Embedded tweet from @{handle}]({href})"
-        if not any(b["content"] == text for b in media):
-            media.append({"type": "embedded_tweet", "content": text, "_el": link})
-
-    # Also detect inline tweetText blocks within the article (quote tweets)
+    # Embedded tweets: detect actual quote-tweet embeds via tweetText elements
     for tweet_el in page.query_selector_all(EMBEDDED_TWEET_SELECTOR):
-        # Only include if it's inside the article area but not the main article text itself
-        # Check if it has an ancestor <a> with a tweet link
-        link_el = tweet_el.evaluate_handle(
+        link_info = tweet_el.evaluate(
             """el => {
-                let p = el.closest('a[href*="/status/"]');
-                if (p) return {href: p.href};
-                // walk up to find a surrounding link
-                let parent = el.parentElement;
-                while (parent) {
-                    const a = parent.querySelector('a[href*="/status/"]');
+                // Walk up to find a containing link to a tweet status
+                let node = el;
+                while (node) {
+                    if (node.tagName === 'A' && node.href && node.href.includes('/status/'))
+                        return {href: node.href};
+                    // Also check sibling/child links in the embed container
+                    const a = node.querySelector && node.querySelector('a[href*="/status/"]');
                     if (a) return {href: a.href};
-                    parent = parent.parentElement;
+                    node = node.parentElement;
                 }
                 return null;
             }"""
-        ).json_value()
-        if link_el and link_el.get("href"):
-            href = link_el["href"]
+        )
+        if link_info and link_info.get("href"):
+            href = link_info["href"]
             parts = href.rstrip("/").split("/")
             try:
                 status_idx = parts.index("status")
