@@ -11,12 +11,16 @@ from playwright.sync_api import sync_playwright
 ARTICLE_TITLE_SELECTOR = '[data-testid="twitter-article-title"]'
 USER_NAME_SELECTOR = '[data-testid="User-Name"]'
 BODY_BLOCK_SELECTOR = '[class*="longform-"][data-offset-key]'
+CODE_BLOCK_SELECTOR = '[data-testid="markdown-code-block"]'
 
 BLOCK_TYPE_MAP = {
     "longform-header-one": "h1",
     "longform-header-two": "h2",
     "longform-header-three": "h3",
     "longform-unstyled": "paragraph",
+    "longform-ordered-list-item": "ordered-list-item",
+    "longform-unordered-list-item": "unordered-list-item",
+    "longform-blockquote": "blockquote",
 }
 
 
@@ -82,17 +86,47 @@ def _extract_inline(el):
     return "".join(parts)
 
 
+def _extract_code_block(el):
+    """Extract a code block element, returning its language and content."""
+    code_el = el.query_selector("code")
+    if not code_el:
+        return None, el.text_content() or ""
+
+    # Language from class like "language-python"
+    classes = code_el.get_attribute("class") or ""
+    language = None
+    for cls in classes.split():
+        if cls.startswith("language-"):
+            language = cls[len("language-"):]
+            break
+
+    return language, code_el.text_content() or ""
+
+
 def extract_body(page):
     """Extract body blocks from the article, returning structured block data.
 
-    Each block is a dict with keys: type (h1/h2/h3/paragraph), content (markdown string),
-    and offset_key (for deduplication).
+    Each block is a dict with keys: type, content, and offset_key (for longform blocks)
+    or type, content, and language (for code blocks).
     """
-    elements = page.query_selector_all(BODY_BLOCK_SELECTOR)
+    # Query both longform blocks and code blocks, then sort by DOM order
+    all_elements = page.query_selector_all(
+        f"{BODY_BLOCK_SELECTOR}, {CODE_BLOCK_SELECTOR}"
+    )
 
     seen_keys = set()
     blocks = []
-    for el in elements:
+    for el in all_elements:
+        test_id = el.get_attribute("data-testid")
+        if test_id == "markdown-code-block":
+            language, content = _extract_code_block(el)
+            blocks.append({
+                "type": "code",
+                "content": content,
+                "language": language,
+            })
+            continue
+
         offset_key = el.get_attribute("data-offset-key")
         if offset_key in seen_keys:
             continue
@@ -171,9 +205,27 @@ def main():
 
         body = extract_body(page)
         print(f"\n--- Body ({len(body)} blocks) ---")
+        ol_counter = 0
         for block in body:
-            prefix = {"h1": "# ", "h2": "## ", "h3": "### "}.get(block["type"], "")
-            print(f"{prefix}{block['content']}")
+            btype = block["type"]
+            if btype == "code":
+                lang = block.get("language") or ""
+                print(f"```{lang}")
+                print(block["content"])
+                print("```")
+            elif btype == "ordered-list-item":
+                ol_counter += 1
+                print(f"{ol_counter}. {block['content']}")
+            elif btype == "unordered-list-item":
+                ol_counter = 0
+                print(f"- {block['content']}")
+            elif btype == "blockquote":
+                ol_counter = 0
+                print(f"> {block['content']}")
+            else:
+                ol_counter = 0
+                prefix = {"h1": "# ", "h2": "## ", "h3": "### "}.get(btype, "")
+                print(f"{prefix}{block['content']}")
             print()
 
         browser.close()

@@ -34,9 +34,9 @@ A standalone Python CLI script that converts Twitter/X articles to markdown file
 - [x] Return structured block data
 
 ### 4. Extract lists, blockquotes, and code blocks
-- [ ] Handle `longform-ordered-list-item` and `longform-unordered-list-item`
-- [ ] Handle `longform-blockquote`
-- [ ] Extract code blocks from `[data-testid="markdown-code-block"]` elements, including the language annotation from the `language-*` CSS class on the `<code>` element
+- [x] Handle `longform-ordered-list-item` and `longform-unordered-list-item`
+- [x] Handle `longform-blockquote`
+- [x] Extract code blocks from `[data-testid="markdown-code-block"]` elements, including the language annotation from the `language-*` CSS class on the `<code>` element
 
 ### 5. Extract media (images, embedded tweets, video)
 - [ ] Extract images as `![alt](src)` from `<img>` elements within the article body
