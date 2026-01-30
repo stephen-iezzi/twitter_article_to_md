@@ -39,10 +39,10 @@ A standalone Python CLI script that converts Twitter/X articles to markdown file
 - [x] Extract code blocks from `[data-testid="markdown-code-block"]` elements, including the language annotation from the `language-*` CSS class on the `<code>` element
 
 ### 5. Extract media (images, embedded tweets, video)
-- [ ] Extract images as `![alt](src)` from `<img>` elements within the article body
-- [ ] Detect embedded tweets (linked tweet URLs or `[data-testid="tweetText"]` within the article) and render as `[Embedded tweet from @handle](url)`
-- [ ] Detect video elements and render as `[Video](url)`
-- [ ] All media items should appear in their correct position in the document flow
+- [x] Extract images as `![alt](src)` from `<img>` elements within the article body
+- [x] Detect embedded tweets (linked tweet URLs or `[data-testid="tweetText"]` within the article) and render as `[Embedded tweet from @handle](url)`
+- [x] Detect video elements and render as `[Video](url)`
+- [x] All media items should appear in their correct position in the document flow
 
 ### 6. Convert extracted data to markdown and save to file
 - [ ] Build the markdown string from the structured block data:
