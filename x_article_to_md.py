@@ -124,7 +124,7 @@ def _extract_media(page):
     # Embedded tweets: look for linked tweet URLs inside the article body
     # These appear as <a> tags linking to twitter.com/*/status/* or x.com/*/status/*
     for link in page.query_selector_all('article a[href*="/status/"]'):
-        href = link.get_attribute("href") or ""
+        href = link.evaluate("el => el.href") or ""
         if "/status/" not in href:
             continue
         # Extract handle from URL path: /user/status/id
